@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"time"
 
@@ -55,8 +58,25 @@ func init() {
 	prometheus.MustRegister(supervisordUp)
 }
 
+func buildTransport(supervisordURL string) (string, http.RoundTripper) {
+	u, err := url.Parse(supervisordURL)
+
+	if err == nil && u.Scheme == "unix" {
+		return "http://dummy/RPC2", &http.Transport{
+			Proxy: http.ProxyFromEnvironment,
+			DialContext: func(_ context.Context, _, _ string) (net.Conn, error) {
+				return net.Dial("unix", u.Path)
+			},
+		}
+	}
+
+	return supervisordURL, nil
+}
+
 func fetchSupervisorProcessInfo() {
-	client, err := xmlrpc.NewClient(supervisordURL, nil)
+	newSupervisordURL, transport := buildTransport(supervisordURL)
+
+	client, err := xmlrpc.NewClient(newSupervisordURL, transport)
 	if err != nil {
 		log.Printf("Error creating Supervisor XML-RPC client: %v", err)
 		supervisordUp.Set(0)

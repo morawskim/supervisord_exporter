@@ -93,7 +93,7 @@ By default, the exporter will listen on port 9876 and use the Supervisor XML-RPC
 
 The Supervisord Exporter can be configured using command line parameters. Here are the available parameters:
 
-* `-supervisord-url`: The URL of the Supervisord XML-RPC interface. Default is `http://localhost:9001/RPC2`
+* `-supervisord-url`: The URL of the Supervisord XML-RPC interface. Default is `http://localhost:9001/RPC2`. This can also point to a Supervisord Unix socket, for example `unix:///run/supervisor/supervisor.sock`.
 * `-web.listen-address`: The address and port where the exporter will listen for HTTP requests. Default is `:9876`
 * `-web.telemetry-path`: Path under which to expose metrics. Default is `/metrics`
 * `-version`: Print the version information and exit.
